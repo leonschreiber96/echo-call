@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Echo Call</title>
+   <style>
+      body {
+         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+         display: flex;
+         flex-direction: column;
+         align-items: center;
+         justify-content: center;
+         height: 100vh;
+         margin: 0;
+         background: #f5f5f5;
+      }
+
+      .container {
+         background: white;
+         padding: 40px;
+         border-radius: 12px;
+         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+         text-align: center;
+         min-width: 500px;
+      }
+
+      h1 {
+         margin-top: 0;
+         color: #333;
+      }
+
+      .connection-controls {
+         margin: 20px 0;
+         padding: 20px;
+         background: #f9f9f9;
+         border-radius: 8px;
+      }
+
+      .control-group {
+         margin: 15px 0;
+      }
+
+      label {
+         display: block;
+         margin-bottom: 5px;
+         color: #666;
+         font-size: 14px;
+      }
+
+      input[type="text"] {
+         width: 100%;
+         padding: 8px;
+         border: 1px solid #ddd;
+         border-radius: 4px;
+         font-size: 14px;
+         box-sizing: border-box;
+      }
+
+      input[type="range"] {
+         width: 100%;
+      }
+
+      .value-display {
+         font-weight: bold;
+         color: #333;
+      }
+
+      .echo-controls {
+         margin: 20px 0;
+         text-align: left;
+      }
+
+      .controls {
+         margin: 20px 0;
+      }
+
+      button {
+         padding: 12px 30px;
+         font-size: 16px;
+         margin: 5px;
+         border: none;
+         border-radius: 6px;
+         cursor: pointer;
+         transition: background-color 0.2s;
+      }
+
+      .btn-primary {
+         background: #2196F3;
+         color: white;
+      }
+
+      .btn-primary:hover {
+         background: #0b7dda;
+      }
+
+      .btn-start {
+         background: #4CAF50;
+         color: white;
+      }
+
+      .btn-start:hover {
+         background: #45a049;
+      }
+
+      .btn-stop {
+         background: #f44336;
+         color: white;
+      }
+
+      .btn-stop:hover {
+         background: #da190b;
+      }
+
+      button:disabled {
+         background: #ccc;
+         cursor: not-allowed;
+      }
+
+      .status {
+         margin-top: 20px;
+         padding: 10px;
+         border-radius: 6px;
+         font-size: 14px;
+      }
+
+      .status.info {
+         background: #e3f2fd;
+         color: #1976d2;
+      }
+
+      .status.error {
+         background: #ffebee;
+         color: #c62828;
+      }
+
+      .status.success {
+         background: #e8f5e9;
+         color: #2e7d32;
+      }
+   </style>
+</head>
+
+<body>
+   <div class="container">
+      <h1>Echo Call</h1>
+
+      <div class="connection-controls">
+         <h3>Connection</h3>
+         <div class="control-group">
+            <label>Signaling Server:</label>
+            <input type="text" id="signalingUrlInput" value="ws://localhost:8080" placeholder="ws://SERVER_IP:8080">
+         </div>
+         <div class="control-group">
+            <label>Your ID: <span class="value-display" id="myIdDisplay">Not connected</span></label>
+         </div>
+         <div class="control-group">
+            <label>Peer ID to call:</label>
+            <input type="text" id="peerIdInput" placeholder="Enter peer ID">
+         </div>
+         <div class="controls">
+            <button class="btn-primary" id="connectBtn">Connect</button>
+            <button class="btn-primary" id="callBtn" disabled>Call</button>
+            <button class="btn-stop" id="hangupBtn" disabled>Hang Up</button>
+         </div>
+      </div>
+
+      <div class="echo-controls">
+         <h3>Echo Settings</h3>
+         <div class="control-group">
+            <label>Echo Delay: <span class="value-display" id="delayValue">200</span> ms</label>
+            <input type="range" id="delaySlider" min="0" max="1000" value="200" step="10">
+         </div>
+
+         <div class="control-group">
+            <label>Echo Gain: <span class="value-display" id="gainValue">0.5</span></label>
+            <input type="range" id="gainSlider" min="0" max="1" value="0.5" step="0.1">
+         </div>
+      </div>
+
+      <div class="status info" id="status">
+         Connect to signaling server to start calling.
+      </div>
+   </div>
+
+   <script>
+      // Load SimplePeer from node_modules
+      const SimplePeer = require('simple-peer');
+      window.SimplePeer = SimplePeer;
+   </script>
+   <script src="renderer.js"></script>
+</body>
+
+</html>
