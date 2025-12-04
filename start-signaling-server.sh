@@ -13,8 +13,8 @@ fi
 echo "Building..."
 npm run build
 
-# Get local IP address
-LOCAL_IP=$(ipconfig getifaddr en0 || ipconfig getifaddr en1 || echo "localhost")
+# Get local IP address (try multiple interfaces)
+LOCAL_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || echo "Could not detect IP")
 
 echo ""
 echo "======================================"
@@ -22,10 +22,13 @@ echo "Signaling Server Starting"
 echo "======================================"
 echo ""
 echo "Server will run on:"
-echo "  ws://localhost:8080"
-echo "  ws://${LOCAL_IP}:8080"
+echo "  Local:   ws://localhost:8080"
+echo "  Network: ws://${LOCAL_IP}:8080"
 echo ""
-echo "Share this IP with other machines: ${LOCAL_IP}"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "Share this with other machines:"
+echo "  ws://${LOCAL_IP}:8080"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 echo "Press Ctrl+C to stop the server"
 echo "======================================"

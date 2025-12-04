@@ -195,34 +195,35 @@ async function setupLocalAudio() {
   
   audioContext = new AudioContext();
   
-  // Create audio processing nodes
+  // Create audio processing nodes for local monitoring with echo
   sourceNode = audioContext.createMediaStreamSource(localStream);
   delayNode = audioContext.createDelay(5.0);
   gainNode = audioContext.createGain();
-  destinationNode = audioContext.createMediaStreamDestination();
   
   // Set initial values
   delayNode.delayTime.value = delaySlider.value / 1000;
   gainNode.gain.value = parseFloat(gainSlider.value);
   
-  // Connect for echo: source -> delay -> gain -> destination
-  // Also connect direct path for clean audio
-  sourceNode.connect(destinationNode); // Direct clean audio
+  // Connect for local monitoring: hear yourself with echo
+  // Direct path - hear yourself immediately
+  sourceNode.connect(audioContext.destination);
+  // Echo path - hear yourself with delay
   sourceNode.connect(delayNode);
   delayNode.connect(gainNode);
-  gainNode.connect(destinationNode); // Echo audio mixed in
+  gainNode.connect(audioContext.destination);
   
   console.log('Local audio setup complete', {
     delay: delaySlider.value + 'ms',
     gain: gainSlider.value,
     sampleRate: audioContext.sampleRate,
-    tracks: destinationNode.stream.getTracks()
+    mode: 'Self-monitoring with echo'
   });
 }
 
 // Create processed audio stream for WebRTC
 function createProcessedStream() {
-  return destinationNode.stream;
+  // Send CLEAN audio to the other person (no echo)
+  return localStream;
 }
 
 // Setup peer connection handlers
